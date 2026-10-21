@@ -25,6 +25,12 @@ services:
     networks:
       - backend
 
+  certbot:
+    image: certbot/certbot:latest
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+
   database:
     image: postgres:16.15-alpine3.24
     container_name: pretix_db

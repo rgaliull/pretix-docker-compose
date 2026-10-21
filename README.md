@@ -178,6 +178,35 @@ the production host for a deployment.
 7. Record the release, image digest if available, backup filename, and any
    follow-up warnings in the change description or issue tracker.
 
+### ACME certificate renewal
+
+The public Compose definition includes an isolated `certbot` service. The
+application container serves `/.well-known/acme-challenge/` from the shared
+`certbot/www` webroot, while the certificate files remain in the ignored
+`certbot/conf` directory on the production host. The renewal configuration is
+created by Certbot and must not be committed.
+
+The production systemd timer invokes the dedicated Ansible playbook's
+equivalent command twice daily through `docker compose run --rm certbot
+renew`. To repair or manually verify renewal, run the database backup first,
+then run:
+
+```bash
+ANSIBLE_LOCAL_TEMP=/tmp/ansible-local \
+  ansible-playbook -i ansible/inventory/production.ini ansible/deploy.yml \
+  --tags backup
+
+ANSIBLE_LOCAL_TEMP=/tmp/ansible-local \
+  ansible-playbook -i ansible/inventory/production.ini ansible/tls.yml
+```
+
+The TLS playbook validates Compose, renews the existing webroot-based ACME
+certificate, checks the Nginx configuration, reloads Nginx, and prints only
+the served certificate metadata. It does not build the Pretix image or alter
+the database. If HTTP-01 cannot be made reachable on port 80, investigate
+DNS, firewall, and the webroot route before considering DNS-01; do not add DNS
+API credentials to this repository.
+
 ### Updating or enabling languages
 
 Pretix has three language categories: official, inofficial/community, and

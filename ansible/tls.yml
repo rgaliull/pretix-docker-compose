@@ -1,0 +1,47 @@
+---
+- name: Repair and renew the Pretix ACME certificate
+  hosts: pretix
+  become: true
+  gather_facts: false
+  vars:
+    compose_project: pretix
+
+  tasks:
+    - name: Copy the public Compose definition with the Certbot service
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../docker-compose.yml"
+        dest: "{{ deploy_dir }}/docker-compose.yml"
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Validate the Compose model
+      ansible.builtin.command:
+        cmd: docker compose -p {{ compose_project }} config --quiet
+        chdir: "{{ deploy_dir }}"
+      changed_when: false
+
+    - name: Renew the certificate through the existing webroot configuration
+      ansible.builtin.command:
+        cmd: docker compose -p {{ compose_project }} run --rm certbot renew --quiet --no-random-sleep-on-renew
+        chdir: "{{ deploy_dir }}"
+      register: certbot_renew
+
+    - name: Validate Nginx configuration
+      ansible.builtin.command:
+        cmd: docker exec -u root pretix_app nginx -t
+      changed_when: false
+
+    - name: Reload Nginx with the renewed certificate
+      ansible.builtin.command:
+        cmd: docker exec -u root pretix_app nginx -s reload
+
+    - name: Verify the certificate expiry date served locally
+      ansible.builtin.shell: >-
+        set -eu;
+        echo | openssl s_client -connect 127.0.0.1:443
+        -servername {{ pretix_public_host | quote }} 2>/dev/null
+        | openssl x509 -noout -subject -issuer -dates -fingerprint -sha256
+      args:
+        executable: /bin/bash
+      changed_when: false
