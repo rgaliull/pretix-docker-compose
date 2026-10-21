@@ -6,10 +6,3 @@
 +    ('sl', _('Slovenian')),
      ('sv', _('Swedish')),
      ('es', _('Spanish')),
-@@ -130,6 +131,7 @@ LANGUAGES_RTL = {
- }
- LANGUAGES_INCUBATING = {
-     'pt-br', 'gl',
-+    'sl',
- }
- LANGUAGES = ALL_LANGUAGES

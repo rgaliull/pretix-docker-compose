@@ -43,8 +43,10 @@ contract for automated agents.
 - Keep `default=en` unless the user explicitly requests a different default.
 - Keep the widest language list by omitting `languages.enabled`; it is a
   restrictive allow-list.
-- Slovenian is incubating in this deployment and is enabled with
-  `allow_incubating=sl`.
+- Slovenian is a locally registered community language in this deployment.
+  Keep `allow_incubating=sl` for compatibility with the operator config, but
+  do not add `sl` to Pretix's incubating set in the build patch: production
+  static collection must generate its JavaScript catalog.
 - The public Slovenian sources are tracked at
   `docker/pretix/locale/sl/LC_MESSAGES/django.po` and `djangojs.po`.
 - If the base image does not register `sl`, retain the minimal patch at

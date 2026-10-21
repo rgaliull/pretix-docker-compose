@@ -30,11 +30,12 @@ require a separate, tested `pg_upgrade` or logical-migration procedure.
 
 ## Slovenian interface
 
-The Slovenian translation is an incubating Pretix translation. The public PO
-files downloaded from [Weblate](https://translate.pretix.eu/projects/pretix/-/sl/)
-are included in the image build under `docker/pretix/locale/` and compiled by
-Pretix's production build. It is enabled for user selection with
-`allow_incubating=sl`, while the default remains `default=en`.
+The Slovenian translation is maintained as a community translation locally.
+The public PO files downloaded from
+[Weblate](https://translate.pretix.eu/projects/pretix/-/sl/) are included in
+the image build under `docker/pretix/locale/` and compiled by Pretix's
+production build. It is enabled for user selection with `sl`, while the
+default remains `default=en`.
 
 The translation is incomplete, so untranslated strings may still appear in
 English. Refresh the PO files from Weblate when updating the translation.
@@ -189,7 +190,9 @@ For Slovenian, the current repository therefore contains two public pieces:
 * `docker/pretix/locale/sl/LC_MESSAGES/django.po` and `djangojs.po`, downloaded
   from Weblate's “original translation files” ZIP;
 * `docker/pretix/patches/add-slovenian-language.patch`, which registers `sl` in
-  Pretix's `ALL_LANGUAGES` and marks it incubating.
+  Pretix's `ALL_LANGUAGES`. It deliberately does not add `sl` to the
+  incubating set, so production static collection generates the JavaScript
+  catalog required by the interface.
 
 The Dockerfile compiles the PO files during `make production`. Do not commit
 the downloaded ZIP or generated `.mo` files. The ZIP is ignored by Git and the
