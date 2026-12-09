@@ -35,6 +35,12 @@ RUN mv /image/supervisord/crond.conf /etc/supervisord/crond.conf && \
 RUN --mount=type=ssh,id=private_plugin \
     DJANGO_SETTINGS_MODULE= pip3 install -U "$PRIVATE_PLUGIN_REQUIREMENT"
 
+# Local public plugins kept in this repository (docker/pretix/plugins/).
+# Installed before `make production` so their templates are part of the build.
+COPY plugins/ /tmp/plugins/
+RUN DJANGO_SETTINGS_MODULE= pip3 install --no-deps --no-build-isolation /tmp/plugins/pretix-meta-pixel \
+    && rm -rf /tmp/plugins
+
 # Выполним финальные команды
 RUN chown -R pretixuser:pretixuser /pretix/src/pretix/locale/sl && \
     patch -d /pretix/src -p1 < /tmp/add-slovenian-language.patch && \

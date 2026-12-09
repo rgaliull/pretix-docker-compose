@@ -23,6 +23,13 @@ The versions are pinned in `docker-compose.yml` and
 | Pretix runtime | `5.2.16` |
 | PostgreSQL | `16.15-alpine3.24` |
 | Redis | `8.10.1-alpine3.23` |
+| pretix-meta-pixel (local) | `1.0.1` |
+
+Local public plugins live in `docker/pretix/plugins/` and are installed by the
+Dockerfile before `make production`. `pretix-meta-pixel` adds a Meta Pixel
+(PageView, one Purchase per paid order) that loads only after the visitor
+consents to the `meta_pixel` cookie provider; it is enabled per event and its
+pixel ID is an event setting, not part of this repository.
 
 Pretix is updated to the latest stable release known when the change is made.
 PostgreSQL major upgrades are not performed by changing the image tag; they
