@@ -1,0 +1,23 @@
+{% extends "pretixcontrol/event/settings_base.html" %}
+{% load i18n %}
+{% load bootstrap3 %}
+{% block inside %}
+    <h1>{% trans "Meta Pixel" %}</h1>
+    <p>
+        {% blocktrans trimmed %}
+            The pixel is loaded only after the visitor consents to marketing cookies. It sends PageView on shop
+            pages and one Purchase event per paid order (including free orders, with value 0).
+        {% endblocktrans %}
+    </p>
+    <form action="" method="post" class="form-horizontal">
+        {% csrf_token %}
+        {% bootstrap_form_errors form %}
+        {% bootstrap_field form.meta_pixel_id layout="horizontal" %}
+        {% bootstrap_field form.meta_pixel_privacy_url layout="horizontal" %}
+        <div class="form-group submit-group">
+            <button type="submit" class="btn btn-primary btn-save">
+                {% trans "Save" %}
+            </button>
+        </div>
+    </form>
+{% endblock %}
